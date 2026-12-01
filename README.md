@@ -1,4 +1,4 @@
-# Shobirin — Personal Portfolio
+# Shobirin - Personal Portfolio
 
 A personal portfolio for **Ahmad Khoirul Shobirin** (*Shobirin*), a Computer
 Science student at BINUS University, built for internship applications.
