@@ -65,6 +65,9 @@
   <!-- SCROLL PROGRESS -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
+  <!-- CURSOR GLOW (desktop only, see script.js) -->
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
   <!-- NAVBAR -->
   <header class="navbar" id="navbar">
     <div class="container navbar-inner">
@@ -149,16 +152,17 @@
 
     <!-- HERO -->
     <section id="top" class="hero">
-      <div class="container">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-container">
 
         <div class="hero-grid">
 
-          <div class="hero-intro fade-in">
+          <div class="hero-intro">
 
             <div class="hero-kicker">
               <span class="hero-kicker-rule" aria-hidden="true"></span>
               <p class="hero-kicker-label">
-                Computer Science @ BINUS University · Seeking AI / Machine Learning Engineer Internship
+                Computer Science @ BINUS University · Seeking AI / Machine Learning Internship
               </p>
             </div>
 
@@ -175,6 +179,12 @@
               Generation (RAG), NLP, and Computer Vision. I enjoy turning coursework
               and ideas into working demos—from hybrid document retrieval and deep
               learning segmentation to FastAPI and Gradio interfaces.
+            </p>
+
+            <p class="hero-typed" aria-hidden="true">
+              <span class="hero-typed-prompt">building</span>
+              <span class="hero-typed-arrow">›</span>
+              <span id="hero-typed-text">FAISS + BM25 retrieval</span><span class="hero-typed-cursor"></span>
             </p>
 
             <div class="hero-actions">
@@ -246,31 +256,27 @@
         <div class="highlights-grid">
 
           <div class="highlight">
-            <p class="highlight-value">0.89<span class="highlight-unit">Hit@3</span></p>
+            <p class="highlight-value"><span data-count-to="0.89" data-decimals="2">0.89</span><span class="highlight-unit">Hit@3</span></p>
             <p class="highlight-label">
               Retrieval accuracy on Indonesian Legal RAG (FAISS + BM25)
             </p>
           </div>
 
           <div class="highlight">
-            <p class="highlight-value">0 / 28</p>
+            <p class="highlight-value">0 / <span data-count-to="28">28</span></p>
             <p class="highlight-label">
               Wrongful refusals after systematic failure-case tuning
             </p>
           </div>
 
           <div class="highlight">
-            <p class="highlight-value">12,600+</p>
+            <p class="highlight-value"><span data-count-to="12600" data-suffix="+">12,600+</span></p>
             <p class="highlight-label">
               CASIA v2 images used to fine-tune PixelGuard (U-Net + ResNet34)
             </p>
           </div>
 
         </div>
-
-        <p class="highlights-note">
-          Figures come from my own hand-labelled evaluation sets and training data — details in each project below.
-        </p>
 
       </div>
     </section>
@@ -925,7 +931,6 @@
               <span class="tag">RAG</span>
               <span class="tag">FAISS</span>
               <span class="tag">BM25</span>
-              <span class="tag">Sentence-Transformers</span>
               <span class="tag">Gemini API</span>
               <span class="tag">Hugging Face</span>
               <span class="tag">BART</span>
@@ -946,10 +951,8 @@
 
             <div class="skill-tags">
               <span class="tag">PyTorch</span>
-              <span class="tag">CUDA</span>
               <span class="tag">U-Net</span>
               <span class="tag">ResNet34</span>
-              <span class="tag">Image Segmentation</span>
               <span class="tag">OpenCV</span>
               <span class="tag">NumPy</span>
               <span class="tag">Pandas</span>
