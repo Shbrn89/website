@@ -195,9 +195,6 @@ function initScrollReveal() {
 /* -------------------------------------------------------------------------- */
 
 function initPipelineToggles() {
-  const wide = window.matchMedia('(min-width: 900px)')
-  const groups = []
-
   document.querySelectorAll('[data-view-toggle]').forEach((group) => {
     const tabs = Array.from(group.querySelectorAll('[role="tab"]'))
     if (tabs.length < 2) return
@@ -211,15 +208,6 @@ function initPipelineToggles() {
     )
     if (!detailsPanel || !pipelinePanel) return
 
-    const card = group.closest('[data-project]')
-    const stage = card && card.querySelector('.project-card-image')
-    const zoom = stage && stage.querySelector('.zoom-trigger')
-
-    const home = document.createComment('pipeline-home')
-    pipelinePanel.before(home)
-
-    let view = 'details'
-
     const replay = (panel) => {
       panel.classList.remove('is-entering')
       void panel.offsetWidth
@@ -227,44 +215,26 @@ function initPipelineToggles() {
       setTimeout(() => panel.classList.remove('is-entering'), 700)
     }
 
-    const render = (animate) => {
-      const isWide = wide.matches
-      const showPipeline = view === 'pipeline'
+    const select = (tab, moveFocus, animate = true) => {
+      const showPipeline = tab === pipelineTab
 
-      if (isWide && stage && pipelinePanel.parentElement !== stage) {
-        stage.appendChild(pipelinePanel)
-      } else if (!isWide && pipelinePanel.parentNode !== home.parentNode) {
-        home.after(pipelinePanel)
-      }
-
-      tabs.forEach((tab) => {
-        const on = tab === (showPipeline ? pipelineTab : detailsTab)
-        tab.setAttribute('aria-selected', String(on))
-        tab.tabIndex = on ? 0 : -1
+      tabs.forEach((t) => {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
       })
 
-      const pipelineWasHidden = pipelinePanel.hidden
-      const detailsWasHidden = detailsPanel.hidden
-
+      detailsPanel.hidden = showPipeline
       pipelinePanel.hidden = !showPipeline
-      detailsPanel.hidden = isWide ? false : showPipeline
-
-      if (zoom) zoom.inert = isWide && showPipeline
 
       if (animate) {
-        if (pipelineWasHidden && !pipelinePanel.hidden) replay(pipelinePanel)
-        if (detailsWasHidden && !detailsPanel.hidden) replay(detailsPanel)
+        replay(showPipeline ? pipelinePanel : detailsPanel)
       }
-    }
-
-    const select = (tab, moveFocus) => {
-      view = tab === pipelineTab ? 'pipeline' : 'details'
-      render(true)
       if (moveFocus) tab.focus()
     }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(tab, false))
+      tab.addEventListener('click', () => select(tab, false, true))
 
       tab.addEventListener('keydown', (event) => {
         let next = null
@@ -276,17 +246,15 @@ function initPipelineToggles() {
 
         if (next) {
           event.preventDefault()
-          select(next, true)
+          select(next, true, true)
         }
       })
     })
 
-    groups.push(() => render(false))
-    render(false)
+    select(detailsTab, false, false)
   })
-
-  wide.addEventListener('change', () => groups.forEach((fn) => fn()))
 }
+
 
 /* -------------------------------------------------------------------------- */
 /*  6. DEMO VIDEO MODAL + SCREENSHOT LIGHTBOX                                 */
