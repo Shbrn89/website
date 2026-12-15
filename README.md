@@ -73,12 +73,7 @@ text, update the relevant tag in `index.html` directly. For example:
 - Skills → inside `<section id="skills" class="section">`
 - Contact links → inside `<section id="contact" class="section">`
 
-### Your photo
 
-Put your photo at:
-
-```
-profile.jpg
 ```
 
 (in the same folder as `index.html`). The Hero references it directly. If
