@@ -772,7 +772,7 @@ section[id] {
 .portrait {
   position: relative;
   width: 100%;
-  max-width: clamp(15.5rem, 62vw, 17.5rem);
+  max-width: clamp(11.5rem, 48vw, 13.5rem);
 }
 
 @media (min-width: 768px) {
@@ -783,11 +783,18 @@ section[id] {
 
 .portrait-frame {
   position: absolute;
-  bottom: -0.75rem;
-  right: -0.75rem;
+  bottom: -0.5rem;
+  right: -0.5rem;
   height: 100%;
   width: 100%;
   border: 1px solid rgba(201, 162, 75, 0.4);
+}
+
+@media (min-width: 768px) {
+  .portrait-frame {
+    bottom: -0.75rem;
+    right: -0.75rem;
+  }
 }
 
 .portrait-photo {
