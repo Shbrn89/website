@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu()
   initScrollSpy()
   initScrollReveal()
-  initCountUp()
   initPipelineToggles()
   initModals()
   initSpotlight()
@@ -74,12 +73,10 @@ function initMobileMenu() {
     setOpen(!menu.classList.contains('is-open'))
   })
 
-  // Close the mobile menu whenever a nav link inside it is clicked.
   menu.querySelectorAll('[data-nav-mobile]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false))
   })
 
-  // Escape closes the menu and returns focus to the toggle button.
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.classList.contains('is-open')) {
       setOpen(false)
@@ -87,7 +84,6 @@ function initMobileMenu() {
     }
   })
 
-  // If the viewport grows to desktop width, make sure the mobile menu resets.
   window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
     if (e.matches) setOpen(false)
   })
@@ -101,7 +97,6 @@ function initScrollSpy() {
   const navLinks = document.querySelectorAll('[data-nav-link]')
   if (navLinks.length === 0) return
 
-  // Map each section id -> the nav link(s) that point to it (desktop + mobile).
   const linksByHref = {}
   navLinks.forEach((link) => {
     const href = link.getAttribute('href')
@@ -111,13 +106,9 @@ function initScrollSpy() {
 
   const setActive = (href) => {
     navLinks.forEach((link) => link.classList.remove('is-active'))
-    // If `href` doesn't match any nav link (e.g. the hero/"#top"), this just
-    // clears the highlight everywhere — which is what we want at the top.
     ;(linksByHref[href] || []).forEach((link) => link.classList.add('is-active'))
   }
 
-  // Track every section that has a nav link, PLUS the hero ("#top") itself,
-  // so scrolling back to the top clears the previous highlight.
   const sectionsToTrack = [{ href: '#top', el: document.getElementById('top') }]
   Object.keys(linksByHref).forEach((href) => {
     sectionsToTrack.push({ href, el: document.querySelector(href) })
@@ -146,12 +137,10 @@ function initScrollSpy() {
 
   sections.forEach((section) => observer.observe(section))
 
-  // Instant feedback on click.
   navLinks.forEach((link) => {
     link.addEventListener('click', () => setActive(link.getAttribute('href')))
   })
 
-  // The logo or any "#top" link clears the highlight immediately.
   document.querySelectorAll('a[href="#top"]').forEach((link) => {
     link.addEventListener('click', () => setActive('#top'))
   })
@@ -162,23 +151,19 @@ function initScrollSpy() {
 /* -------------------------------------------------------------------------- */
 
 function initScrollReveal() {
-  // With "reduce motion" on, every section simply stays visible.
   if (prefersReducedMotion()) return
 
-  // Every section under <main> except the hero (which has its own fade-in).
   const revealTargets = document.querySelectorAll('main > section:not(#top)')
   if (revealTargets.length === 0) return
 
   revealTargets.forEach((el) => el.classList.add('reveal'))
 
-  // Stagger: grid items fade up one after another, tags pop in quickly.
   const stagger = (selector, className) => {
     document.querySelectorAll(selector).forEach((el, index) => {
       el.classList.add(className)
       el.style.setProperty('--i', String(index))
     })
   }
-  stagger('.highlights-grid > .highlight', 'rv-item')
   stagger('.hairline-grid > div', 'rv-item')
   stagger('.contact-list > li', 'rv-item')
   document
@@ -190,9 +175,6 @@ function initScrollReveal() {
       })
     })
 
-  // threshold 0 + a small bottom margin: reveals as soon as a section's top
-  // edge enters the viewport, even for very tall sections on small phones
-  // (a percentage threshold could never be reached on those).
   const observer = new IntersectionObserver(
     (entries, obs) => {
       entries.forEach((entry) => {
@@ -213,9 +195,6 @@ function initScrollReveal() {
 /* -------------------------------------------------------------------------- */
 
 function initPipelineToggles() {
-  // >= 900px: the pipeline diagram takes over the screenshot area (and the
-  // written bullets stay visible next to it). Below that: the diagram swaps
-  // places with the bullets inside the card body.
   const wide = window.matchMedia('(min-width: 900px)')
   const groups = []
 
@@ -236,7 +215,6 @@ function initPipelineToggles() {
     const stage = card && card.querySelector('.project-card-image')
     const zoom = stage && stage.querySelector('.zoom-trigger')
 
-    // Remember where the pipeline panel lives on small screens.
     const home = document.createComment('pipeline-home')
     pipelinePanel.before(home)
 
@@ -244,7 +222,7 @@ function initPipelineToggles() {
 
     const replay = (panel) => {
       panel.classList.remove('is-entering')
-      void panel.offsetWidth // restart the CSS animation
+      void panel.offsetWidth
       panel.classList.add('is-entering')
       setTimeout(() => panel.classList.remove('is-entering'), 700)
     }
@@ -271,7 +249,6 @@ function initPipelineToggles() {
       pipelinePanel.hidden = !showPipeline
       detailsPanel.hidden = isWide ? false : showPipeline
 
-      // The covered screenshot button must not stay keyboard-focusable.
       if (zoom) zoom.inert = isWide && showPipeline
 
       if (animate) {
@@ -315,13 +292,6 @@ function initPipelineToggles() {
 /*  6. DEMO VIDEO MODAL + SCREENSHOT LIGHTBOX                                 */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Turn a pasted URL into something the modal can render.
- *  - YouTube (watch?v=, youtu.be/, /embed/, /shorts/) -> responsive iframe
- *  - .mp4 / .webm                                    -> <video controls>
- *  - empty                                           -> "coming soon" state
- *  - anything else (http/https)                      -> link to open in a tab
- */
 function parseVideoUrl(raw) {
   const value = (raw || '').trim()
   if (!value) return { type: 'empty' }
@@ -392,8 +362,6 @@ function initModals() {
     }
   }
 
-  // Shared wiring: close button, backdrop click, cleanup. Escape is handled
-  // natively by <dialog>; focus returns to the trigger button on close.
   const wireDialog = (dialog, onClose) => {
     if (!dialog) return
 
@@ -401,8 +369,6 @@ function initModals() {
       btn.addEventListener('click', () => closeDialog(dialog))
     })
 
-    // Only close when the press AND the click both happened on the backdrop,
-    // so dragging out of the panel (e.g. text selection) never closes it.
     let pressedOnBackdrop = false
     dialog.addEventListener('pointerdown', (event) => {
       pressedOnBackdrop = !event.target.closest('.modal-panel')
@@ -420,7 +386,6 @@ function initModals() {
     })
   }
 
-  /* ---- Demo video ---- */
   const renderVideo = (video) => {
     videoMedia.replaceChildren()
 
@@ -476,7 +441,6 @@ function initModals() {
 
   if (videoModal && videoMedia) {
     wireDialog(videoModal, () => {
-      // Remove the iframe / <video> so playback actually stops.
       videoMedia.replaceChildren()
     })
 
@@ -489,7 +453,6 @@ function initModals() {
     })
   }
 
-  /* ---- Screenshot lightbox ---- */
   if (lightbox && lightboxImg) {
     wireDialog(lightbox, () => {
       lightboxImg.removeAttribute('src')
@@ -557,10 +520,9 @@ async function copyToClipboard(text) {
       return true
     }
   } catch (error) {
-    // fall through to the legacy approach below
+    // fall through
   }
 
-  // Fallback for older browsers / non-secure contexts (e.g. file://)
   const area = document.createElement('textarea')
   area.value = text
   area.setAttribute('readonly', '')
@@ -623,8 +585,6 @@ function setFooterYear() {
 const canHover = () =>
   window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-/* ---- Hero name: wrap each word so it can slide up out of a mask ---- */
-
 function initHeroName() {
   const name = document.querySelector('.hero-name')
   if (!name || prefersReducedMotion()) return
@@ -647,60 +607,10 @@ function initHeroName() {
   })
 }
 
-/* ---- Count-up numbers in the highlights strip ---- */
-
-function initCountUp() {
-  const targets = document.querySelectorAll('[data-count-to]')
-  if (targets.length === 0 || prefersReducedMotion()) return
-
-  const format = (el, value) => {
-    const decimals = Number(el.dataset.decimals || 0)
-    const suffix = el.dataset.suffix || ''
-    return `${value.toLocaleString('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    })}${suffix}`
-  }
-
-  const run = (el) => {
-    const end = Number(el.dataset.countTo)
-    const duration = 1400
-    const start = performance.now()
-
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 3) // ease-out cubic
-      el.textContent = format(el, end * eased)
-      if (t < 1) requestAnimationFrame(tick)
-      else el.textContent = format(el, end)
-    }
-    requestAnimationFrame(tick)
-  }
-
-  // Start from zero only once the number is about to be seen.
-  targets.forEach((el) => {
-    el.textContent = format(el, 0)
-  })
-
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          run(entry.target)
-          obs.unobserve(entry.target)
-        }
-      })
-    },
-    { threshold: 0.6 },
-  )
-  targets.forEach((el) => observer.observe(el))
-}
-
-/* ---- Typing line under the hero summary ---- */
-
+/* Typing line under the hero summary (always runs on both desktop & mobile) */
 function initTyped() {
   const el = document.getElementById('hero-typed-text')
-  if (!el || prefersReducedMotion()) return
+  if (!el) return
 
   const phrases = [
     'FAISS + BM25 retrieval',
@@ -736,14 +646,12 @@ function initTyped() {
     setTimeout(step, delay)
   }
 
-  // Start by erasing the static fallback text, then cycle.
   chars = phrases[0].length
   deleting = true
-  setTimeout(step, 2200)
+  setTimeout(step, 1600)
 }
 
-/* ---- Hero neural-network canvas (nodes drift, links react to the cursor) -- */
-
+/* Hero neural-network canvas */
 function initHeroNetwork() {
   const canvas = document.getElementById('hero-canvas')
   if (!canvas) return
@@ -835,7 +743,6 @@ function initHeroNetwork() {
   const update = () => {
     for (const n of nodes) {
       if (mouse.active) {
-        // gently pulled toward the cursor
         const dx = mouse.x - n.x
         const dy = mouse.y - n.y
         const dist = Math.hypot(dx, dy)
@@ -877,9 +784,8 @@ function initHeroNetwork() {
   resize()
   window.addEventListener('resize', resize, { passive: true })
 
-  if (reduced) return // a single static frame is drawn by resize()
+  if (reduced) return
 
-  // Only animate while the hero is on screen and the tab is visible.
   new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => (entry.isIntersecting ? start() : stop()))
@@ -903,12 +809,10 @@ function initHeroNetwork() {
   })
 }
 
-/* ---- Cursor glow, portrait parallax, magnetic primary button ---- */
-
+/* Cursor glow, portrait parallax, magnetic primary button */
 function initPointerEffects() {
   if (prefersReducedMotion() || !canHover()) return
 
-  // Soft glow that eases after the cursor.
   const glow = document.getElementById('cursor-glow')
   if (glow) {
     let tx = 0
@@ -939,7 +843,6 @@ function initPointerEffects() {
     })
   }
 
-  // Portrait parallax: --px / --py range from -1 to 1 across the hero.
   const hero = document.getElementById('top')
   if (hero) {
     hero.addEventListener('pointermove', (event) => {
@@ -955,7 +858,6 @@ function initPointerEffects() {
     })
   }
 
-  // Magnetic pull on the main call-to-action button.
   document.querySelectorAll('.btn-primary').forEach((btn) => {
     btn.addEventListener('pointermove', (event) => {
       const rect = btn.getBoundingClientRect()
@@ -969,8 +871,7 @@ function initPointerEffects() {
   })
 }
 
-/* ---- Slight 3D tilt on the two smaller project cards ---- */
-
+/* Slight 3D tilt on the two smaller project cards */
 function initCardTilt() {
   if (prefersReducedMotion() || !canHover()) return
 
